@@ -1,0 +1,15 @@
+node_modules/
+*.log
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+*.jks
+*.keystore
+# jamais de données de l'usine dans le dépôt public
+historique*.json
+sauvegarde*.json
+*.xlsx
+*.pptx
+livraison/

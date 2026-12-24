@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suivi Process IMACAB</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232e2a86'/%3E%3Cpath d='M6 16h5l3-8 4 16 3-8h5' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob: https://*.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0f172a"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/icon-180.png"><meta name="apple-mobile-web-app-title" content="Suivi Process"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app/style.css?v=fbbbcaea41">
+</head>
+<body>
+<header class="top">
+  <div class="in hd">
+    <a class="brand" href="#accueil"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M6 16h5l3-8 4 16 3-8h5" fill="none" stroke="#2e2a86" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Suivi Process</b><small>IMACAB</small></span></a>
+    <form id="gs" role="search"><input id="gq" type="search" placeholder="N° de bobine ou de touret" aria-label="Chercher une bobine ou un touret" autocomplete="off"><button type="submit">Tracer</button></form>
+    <div class="who"><span id="saveSt" role="status">Chargement…</span><button type="button" id="bkGo">Sauvegarder</button></div>
+  </div>
+  <nav class="in tabs" id="tabs" aria-label="Sections">
+    <a href="#accueil">À faire</a><a href="#claquages">Claquages</a><a href="#sparks">Sparks</a><a href="#cert">CERT</a><a href="#actions">Plan d'action</a><a href="#tableau">Tableau de bord</a><a href="#rapports">Rapports</a><a href="#parametres">Paramètres</a>
+  </nav>
+</header>
+<div id="maj" class="majb" role="status" hidden></div>
+<main class="in" id="view"></main>
+<nav id="bnav" aria-label="Sections"><a href="#accueil"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>À faire</a><a href="#claquages"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Claquages</a><a href="#sparks"><svg viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/></svg>Sparks</a><a href="#cert"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>CERT</a><button type="button" id="plus"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>Plus</button></nav>
+<div id="vtip" class="vtip" role="tooltip" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<datalist id="dl-bob"></datalist><datalist id="dl-ops"></datalist><datalist id="dl-resp"></datalist>
+<script src="app/tete.js?v=d82d26ce"></script>
+<script src="app/config.js?v=4c7c01535b"></script>
+<script src="app/firebase.js?v=dd7a8e557e"></script>
+<script src="app/app.js?v=defb5bc523"></script>
+</body>
+</html>

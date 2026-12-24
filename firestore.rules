@@ -1,0 +1,60 @@
+rules_version = '2';
+// Règles de sécurité de « Suivi Process IMACAB ».
+// À coller dans la console Firebase : Firestore Database > Règles > Publier.
+// Seuls les comptes actifs créés par l'administrateur lisent et écrivent. Rien n'est public.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profPath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function setupPath() { return /databases/$(database)/documents/config/setup; }
+    function active() { return signedIn() && exists(profPath()) && get(profPath()).data.get('actif', false) == true; }
+    function admin() { return active() && get(profPath()).data.get('role', '') == 'admin'; }
+
+    // Première installation : le premier compte devient administrateur, une seule fois.
+    match /config/setup {
+      allow get: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['owner', 'at'])
+        && request.resource.data.owner == request.auth.uid
+        && getAfter(profPath()).data.role == 'admin';
+    }
+
+    // Comptes : nom, identifiant, rôle, actif.
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow create: if request.resource.data.keys().hasOnly(['nom', 'login', 'role', 'actif', 'at'])
+        && (admin()
+          || (signedIn() && request.auth.uid == uid
+              && request.resource.data.role == 'admin'
+              && !exists(setupPath())
+              && getAfter(setupPath()).data.owner == uid));
+      // l'administrateur ne peut pas se retirer lui-même son rôle ou se désactiver
+      allow update: if admin() && request.auth.uid != uid
+        && request.resource.data.keys().hasOnly(['nom', 'login', 'role', 'actif', 'at']);
+      allow delete: if admin() && request.auth.uid != uid;
+    }
+
+    // Fiches (claquages, sparks, CERT, actions, réglages) : jamais effacées, une suppression est une fiche marquée.
+    match /recs/{id} {
+      allow read: if active();
+      allow create, update: if active()
+        && request.resource.data.keys().hasOnly(['t', 'up', 'by', 's', 'j'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.s == request.time
+        && request.resource.data.t is string && request.resource.data.t.size() <= 8
+        && request.resource.data.up is string && request.resource.data.up.size() <= 40
+        && request.resource.data.j is string && request.resource.data.j.size() < 900000;
+    }
+
+    // Photos : ajoutées une fois, jamais modifiées.
+    match /photos/{id} {
+      allow get: if active();
+      allow create: if active()
+        && request.resource.data.keys().hasOnly(['d', 'w', 'h', 'by', 'at'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.d is string && request.resource.data.d.size() < 1000000;
+      allow delete: if admin();
+    }
+  }
+}

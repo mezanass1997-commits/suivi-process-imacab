@@ -1,0 +1,1 @@
+window.SP_VER={"v":"d82d26ce"};window.SP_LIBS={"XLSX":"app/xlsx.js?v=3120abba1f","PptxGenJS":"app/pptx.js?v=4fb9eac5cf"};if(window.top!==window.self)document.documentElement.style.display='none';

@@ -1,0 +1,29 @@
+{
+ "name": "Suivi Process IMACAB",
+ "short_name": "Suivi Process",
+ "description": "Claquages, sparks, production CERT, plan d’action et rapports.",
+ "lang": "fr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f1f5f9",
+ "theme_color": "#0f172a",
+ "icons": [
+  {
+   "src": "img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

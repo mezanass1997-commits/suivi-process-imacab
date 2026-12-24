@@ -1,0 +1,6 @@
+/* Morceaux de Firebase utilisés par l'application (window.FB). Reconstruire : cd tools && npm install && npm run firebase */
+import { initializeApp, deleteApp } from 'firebase/app';
+import { getAuth, initializeAuth, onAuthStateChanged, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence, setPersistence, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, connectAuthEmulator } from 'firebase/auth';
+import { initializeFirestore, memoryLocalCache, doc, collection, query, where, orderBy, getDoc, getDocFromServer, setDoc, updateDoc, writeBatch, runTransaction, onSnapshot, serverTimestamp, Timestamp, connectFirestoreEmulator } from 'firebase/firestore';
+window.FB = { initializeApp, deleteApp, getAuth, initializeAuth, onAuthStateChanged, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence, setPersistence, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, connectAuthEmulator,
+  initializeFirestore, memoryLocalCache, doc, collection, query, where, orderBy, getDoc, getDocFromServer, setDoc, updateDoc, writeBatch, runTransaction, onSnapshot, serverTimestamp, Timestamp, connectFirestoreEmulator };

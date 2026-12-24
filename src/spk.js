@@ -1,0 +1,33 @@
+/* ===== sparks XDV : grille du mois, détail du jour ===== */
+let spkMo = '';
+const JS = ['Di', 'Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa'];
+const spkDay = d => DB.get('spk-' + d) || { id: 'spk-' + d, t: 'spk', date: d, bob: null, iso: null, epi: null, obs: '', det: [] };
+const spkMon = m => DB.get('spkm-' + m) || { id: 'spkm-' + m, t: 'spkm', mois: m, until: '', hist: null, notes: [], photos: [] };
+const shift = (mo, n) => { const d = new Date(+mo.slice(0, 4), +mo.slice(5, 7) - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+function pageSparks(mo) {
+  spkMo = /^\d{4}-\d\d$/.test(mo || '') ? mo : spkMo || today().slice(0, 7); const m = spkMo, M = spkMon(m), side = h('div'), foot = h('tr.tot'), acts = h('div'), T = today();
+  const sum = () => { const s = spkPer(DB.all(), m), S = spkSec(DB.all(), m), o = cfg().objSpark, det = Object.values(S).reduce((a, x) => a + x.iso + x.epi + x.nc, 0);
+    fill(foot, h('td', 'Total'), h('td.n', nf(s.bob)), h('td.n', nf(s.iso)), h('td.n', nf(s.epi)), h('td.n', s.taux == null ? '—' : nf(s.taux, 2) + ' %'), h('td', ''));
+    fill(side, h('div.kpis', { style: 'margin-top:0;grid-template-columns:1fr 1fr' }, tile('Taux de sparks', s.taux == null ? '—' : nf(s.taux, 2) + ' %', o ? 'objectif ' + nf(o, 2) + ' %' : plur(s.n, 'spark') + ' sur ' + plur(s.bob, 'bobine'), o && s.taux > o), tile('Épines', s.tE == null ? '—' : nf(s.tE, 2) + ' %', plur(s.epi, 'spark') + ' · isolation ' + nf(s.iso))),
+      h('h3', 'Par section'), table(['Section', '#Isolation', '#Épines', '#Total'], [...['95', '150', '240'].map(k => { const x = S[k] || { iso: 0, epi: 0, nc: 0 }; return h('tr', h('td', 'IXDV ' + k), h('td.n', x.iso), h('td.n', x.epi), h('td.n', x.iso + x.epi + x.nc)); })]),
+      det !== s.n ? h('p.small.mut', { style: 'margin-top:8px' }, `${plur(Math.abs(s.n - det), 'spark')} ${s.n > det ? 'sans section' : 'de trop dans le détail'} : ouvre le jour avec « Détail » pour compléter.`) : ''); };
+  const row = i => { const d = m + '-' + pad(i), r = spkDay(d), w = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, i).getDay(), tx = h('td.n'), bt = h('td.n'), tr = h('tr', { cls: (w === 0 ? 'we ' : '') + (d === T ? 'now' : '') });
+    const up = () => { tx.textContent = r.bob ? nf(100 * spkN(r) / r.bob, 1) + ' %' : '—'; tr.classList.toggle('sp', spkN(r) > 0); const nd = (r.det || []).reduce((a, x) => a + (x.nb || 1), 0); fill(bt, h('button.sm', { type: 'button', onclick: () => jour(d, () => pageSparks(m)) }, nd ? 'Détail (' + nd + ')' : 'Détail')); };
+    const sv = async () => { await DB.save(r); up(); sum(); }, nav = (k, l) => intI(r, k, sv, { 'aria-label': l + ' ' + fd(d), 'data-c': k, onkeydown: e => { const g = { Enter: 1, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!g) return; e.preventDefault(); e.target.dispatchEvent(new Event('change')); const n = $(`#sg input[data-d="${i + g}"][data-c="${k}"]`); n && (n.focus(), n.select()); }, 'data-d': i, onfocus: e => e.target.select() });
+    tr.append(h('td', JS[w] + ' ' + pad(i)), h('td', nav('bob', 'Bobines isolées')), h('td', nav('iso', 'Sparks isolation')), h('td', nav('epi', 'Sparks épines')), tx, bt); up(); return tr; };
+  const svM = async () => { await DB.save(M); };
+  const notes = h('div'), drawN = () => fill(notes, h('div.lin', M.notes.map((n, i) => h('div.ln', { style: 'grid-template-columns:110px 1fr 38px' }, F('Section', sel(n, 'sec', [['', '—'], '95', '150', '240'], svM)), F('Cause', area(n, 'txt', svM, { rows: 2 })), h('button.x', { type: 'button', 'aria-label': 'Retirer', onclick: async () => { M.notes.splice(i, 1); await svM(); drawN(); } }, '×')))), h('button.sm.mt', { type: 'button', onclick: async () => { M.notes.push({ sec: '', txt: '' }); drawN(); } }, '+ Cause'));
+  drawN(); sum();
+  view(h('div.row.sb.mb', h('h1', 'Sparks XDV'), h('div.row', h('button', { type: 'button', 'aria-label': 'Mois précédent', onclick: () => go('#sparks/' + shift(m, -1)) }, '‹'), h('input', { type: 'month', value: m, 'aria-label': 'Mois', style: 'width:180px', onchange: e => e.target.value && go('#sparks/' + e.target.value) }), h('button', { type: 'button', 'aria-label': 'Mois suivant', onclick: () => go('#sparks/' + shift(m, 1)) }, '›'))),
+    h('div.g2.l', h('section.panel', h('h2', fmo(m) + ' · TROESTER 1'), h('p.small.mut', 'Écris les chiffres du jour puis Entrée pour descendre. Tout s’enregistre tout seul. « Détail » : bobine, position, cause et photos de chaque spark.'),
+      h('div.scroll', h('table.sg', { id: 'sg' }, h('thead', h('tr', h('th', 'Jour'), h('th.n', 'Bobines isolées'), h('th.n', 'Sparks isolation'), h('th.n', 'Sparks épines'), h('th.n', 'Taux'), h('th', ''))), h('tbody', Array.from({ length: daysIn(m) }, (_, i) => row(i + 1)), foot)))),
+      h('div', h('section.panel', side), h('section.panel', h('h2', 'Causes du mois'), notes), h('section.panel', h('h2', 'Photos du mois'), photosBox(M, svM)))), h('section.panel.mt', h('h2', "Plan d'action du mois"), acts));
+  actsBox(acts, 'spk', M.id);
+}
+function jour(d, done) {
+  const r = JSON.parse(JSON.stringify(spkDay(d))), L = h('div.lin'), err = h('p.err'); r.det = r.det || []; r.photos = r.photos || []; lists();
+  const draw = () => fill(L, ...r.det.map((x, i) => h('div.ln', { style: 'grid-template-columns:repeat(6,1fr) 38px' }, F('Type', sel(x, 'ty', [['epi', 'Épines'], ['iso', 'Défaut isolation']])), F('Section', sel(x, 'sec', [['', '—'], ['95', 'IXDV 95'], ['150', 'IXDV 150'], ['240', 'IXDV 240']])), F('Bobine', bobI(x, 'bob')), F('Position (m)', metI(x, 'p')), F('Nombre', intI(x, 'nb')), F('Phase', sel(x, 'ph', [['', '—'], '1', '2', '3'])), h('button.x', { type: 'button', 'aria-label': 'Retirer ce spark', onclick: () => { r.det.splice(i, 1); draw(); } }, '×'), F('Cause', inp(x, 'cause'), 'full'))));
+  draw();
+  const save = async () => { const n = t => r.det.filter(x => x.ty === t).reduce((a, x) => a + (x.nb || 1), 0); if (r.det.some(x => !x.sec)) { err.textContent = 'Choisis la section de chaque spark.'; return; } r.iso = Math.max(r.iso || 0, n('iso')); r.epi = Math.max(r.epi || 0, n('epi')); await DB.save(r); closeD(); done(); toast('Jour enregistré'); };
+  dialog('Sparks du ' + fd(d), [h('div.fs', F('Bobines isolées', intI(r, 'bob')), F('Sparks isolation', intI(r, 'iso')), F('Sparks épines', intI(r, 'epi'))), h('div', h('h3', 'Détail des sparks'), L, h('button.sm.mt', { type: 'button', onclick: () => { const p = r.det[r.det.length - 1]; r.det.push({ id: uid('s'), ty: p ? p.ty : 'epi', sec: p ? p.sec : '', bob: '', p: null, nb: 1, ph: '', cause: p ? p.cause : '' }); draw(); } }, '+ Spark')), F('Remarque du jour', inp(r, 'obs')), h('div', h('h3', 'Photos'), photosBox(r, async () => {})), err], [h('button.pri', { type: 'button', onclick: save }, 'Enregistrer le jour')], 'big');
+}
