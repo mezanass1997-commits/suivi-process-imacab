@@ -26,7 +26,7 @@ const NET = {
   },
   comptes() { if (NET.suiviC) return; NET.suiviC = FB.onSnapshot(FB.collection(NET.db, 'users'), s => { NET.users = s.docs.map(d => ({ uid: d.id, ...d.data() })).sort((a, b) => String(a.nom).localeCompare(String(b.nom))); if (location.hash.startsWith('#parametres')) NET.revoir(); }, () => { NET.suiviC = null; }); },
   fin() { NET.stops.forEach(f => f()); NET.stops = []; if (NET.suiviC) { NET.suiviC(); NET.suiviC = null; } NET.me = null; NET.ready = false; NET.users = []; NET.err = ''; },
-  async porte() { NET.fin(); if (!navigator.onLine) return ecranAuth('login', 'Pas de connexion internet : la première connexion en a besoin.'); let deja = true; try { deja = (await FB.getDocFromServer(FB.doc(NET.db, 'config', 'setup'))).exists(); } catch (e) { return ecranAuth('login', /permission/.test(e.code || '') ? 'Les règles Firestore ne sont pas encore publiées dans Firebase.' : errL(e)); } if (!NET.auth.currentUser) ecranAuth(deja ? 'login' : 'premier'); },
+  async porte() { NET.fin(); if (!navigator.onLine) return ecranAuth('login', 'Pas de connexion internet : la première connexion en a besoin.'); let deja = true; try { deja = (await Promise.race([FB.getDocFromServer(FB.doc(NET.db, 'config', 'setup')), new Promise((_, ko) => setTimeout(() => ko(new Error('La base ne répond pas. Vérifie la connexion internet, et que Firestore est bien créé dans Firebase, puis recharge la page.')), 9000))])).exists(); } catch (e) { return ecranAuth('login', /permission/.test(e.code || '') ? 'Les règles Firestore ne sont pas encore publiées dans Firebase.' : errL(e)); } if (!NET.auth.currentUser) ecranAuth(deja ? 'login' : 'premier'); },
 
   /* réception : seulement ce qui a changé depuis la dernière fois (avec 2 minutes de marge) */
   recevoir() {
