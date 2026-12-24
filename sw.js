@@ -1,6 +1,6 @@
 /* Suivi Process : ouvre l'application même sans réseau. La page vient toujours du réseau quand il répond,
    donc une mise à jour arrive toute seule ; les fichiers ?v=… ne changent jamais et sont gardés. */
-const V = 'd82d26ce', CACHE = 'suivi-process-' + V, LISTE = ["./","manifest.webmanifest","img/icon-192.png","app/style.css?v=fbbbcaea41","app/config.js?v=4c7c01535b","app/firebase.js?v=dd7a8e557e","app/app.js?v=defb5bc523","app/xlsx.js?v=3120abba1f","app/pptx.js?v=4fb9eac5cf","app/tete.js?v=d82d26ce"];
+const V = 'a4784798', CACHE = 'suivi-process-' + V, LISTE = ["./","manifest.webmanifest","img/icon-192.png","app/style.css?v=fbbbcaea41","app/config.js?v=21fa327d5f","app/firebase.js?v=dd7a8e557e","app/app.js?v=defb5bc523","app/xlsx.js?v=3120abba1f","app/pptx.js?v=4fb9eac5cf","app/tete.js?v=a4784798"];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(LISTE.map(u => fetch(u, { cache: u.includes('?v=') ? 'default' : 'reload' }).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return c.put(u, r); })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('suivi-process-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
